@@ -10,6 +10,7 @@ import {
   formatDebtsList,
 } from "./format";
 import { formatDateFr } from "./messages";
+import { DOWN_PAYMENT_AMOUNT_LABELS, HOUSEHOLD_INCOME_LABELS, type Qualification } from "./qualification";
 
 /**
  * Payload CRM (format GoHighLevel) construit à partir du lead.
@@ -42,7 +43,7 @@ export function getLeadPeriod(): { periode: "jour" | "nuit"; lead_type: "lead_jo
     : { periode: "nuit", lead_type: "lead_nuit" };
 }
 
-export function buildCrmPayload(input: BuyerInput, decision: DecisionResult): CrmPayload {
+export function buildCrmPayload(input: BuyerInput & Qualification, decision: DecisionResult): CrmPayload {
   const { periode, lead_type } = getLeadPeriod();
 
   const tags = [
@@ -66,6 +67,9 @@ export function buildCrmPayload(input: BuyerInput, decision: DecisionResult): Cr
     lead_type,
     tags,
     customFields: {
+      alreadyHasBroker: "Non",
+      householdIncome: HOUSEHOLD_INCOME_LABELS[input.householdIncome],
+      downPaymentAmount: DOWN_PAYMENT_AMOUNT_LABELS[input.downPaymentAmount],
       income: INCOME_LABELS[input.income],
       // « Si ton paiement montait de 200 $/mois demain, tu le vivrais comment? »
       paymentShock: PAYMENT_SHOCK_LABELS[input.paymentShock],

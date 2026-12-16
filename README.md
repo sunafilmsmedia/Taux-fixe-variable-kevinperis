@@ -1,11 +1,27 @@
 # Taux fixe ou variable? — Yannick Charette
 
-Le site https://taux-yannickcharette.vercel.app reprend les huit
-étapes, les libellés, la validation et le moteur de décision déterministe de
-l'outil de Suna Films Media pour les questions sur le revenu, réaction à une hausse de 200 $/mois,
-horizon, propriété, apport, dettes, échéancier, coordonnées.
+Le site https://taux-yannickcharette.vercel.app propose onze étapes.
 
-À l’étape 7, « Plus de 9 mois » affiche un avis avant les coordonnées et sur
+1. Courtier hypothécaire actuel
+2. Type de revenu
+3. Revenu annuel brut du ménage
+4. Réaction à une hausse de 200 $ par mois
+5. Durée prévue dans la propriété
+6. Type de propriété
+7. Source de la mise de fonds
+8. Montant de la mise de fonds
+9. Dettes
+10. Échéancier
+11. Coordonnées et consentement
+
+Un « Oui » à la première étape arrête le parcours. Aucun formulaire de contact
+ni événement de conversion ne suit cette réponse. Le serveur exige la valeur
+booléenne false pour alreadyHasBroker avant de traiter une demande.
+
+Les tranches de revenu et de mise de fonds sont destinées au suivi CRM.
+Elles ne sont ni utilisées dans le score ni enregistrées dans la session de résultat.
+
+À l’étape 10, « Plus de 9 mois » affiche un avis avant les coordonnées et sur
 le résultat. Le visiteur peut continuer ou modifier son choix. L’échéancier
 détermine la priorité du suivi sans modifier le score. « 6 à 9 mois » inclut
 exactement neuf mois et ne déclenche aucun avis.

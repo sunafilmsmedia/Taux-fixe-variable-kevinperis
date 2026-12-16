@@ -20,28 +20,14 @@ export interface BuyerInput {
   email: string;
   phone: string;
 
-  // 1. Type de revenu.
+  // Réponses utilisées pour le profil, sans les montants de qualification.
   income: IncomeType;
-
-  // 2. Tolérance au choc de paiement (+200$/mois) — facteur dominant du verdict.
   paymentShock: PaymentShock;
-
-  // 3. Durée prévue de détention — n'influence jamais le verdict fixe/variable,
-  //    voir lib/decision.ts (shortHorizonNote).
   horizon: Horizon;
-
-  // 4. Type de propriété.
   propertyType: PropertyType;
-
-  // 5. Source de la mise de fonds.
   downPaymentSource: DownPaymentSource;
-
-  // 6. Dettes actuelles — [] = aucune.
   debts: DebtType[];
-
-  // 7. Échéancier d'achat — détermine l'urgence et la date de rappel.
   timeline: Timeline;
-
   consentContact: boolean;
 }
 

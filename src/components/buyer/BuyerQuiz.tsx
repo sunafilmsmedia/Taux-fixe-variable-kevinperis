@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type {
   BuyerInput,
@@ -13,11 +14,15 @@ import type {
   Timeline,
 } from "@/types/buyer";
 import { LONG_TIMELINE_MESSAGE } from "@/lib/messages";
+import type { DownPaymentAmount, HouseholdIncome, Qualification } from "@/lib/qualification";
 import { buyerConfig } from "@/lib/config";
 import ProgressBar from "@/components/ui/ProgressBar";
 import ScoreGauge from "@/components/ui/ScoreGauge";
 import LoadingAI from "./LoadingAI";
 import {
+  BROKER_OPTIONS,
+  HOUSEHOLD_INCOME_OPTIONS,
+  DOWN_PAYMENT_AMOUNT_OPTIONS,
   DEBT_OPTIONS,
   DOWN_PAYMENT_OPTIONS,
   HORIZON_OPTIONS,
@@ -30,28 +35,26 @@ import {
 import { computeLivePreview } from "@/lib/livePreview";
 import { getMetaAttribution, trackPixel } from "@/lib/pixel";
 
-type StepKey =
-  | "income"
-  | "paymentShock"
-  | "horizon"
-  | "propertyType"
-  | "downPayment"
-  | "debts"
-  | "timeline"
-  | "contact";
+const STEPS = [
+  { key: "alreadyHasBroker", label: "Courtier actuel" },
+  { key: "income", label: "Type de revenu" },
+  { key: "householdIncome", label: "Revenu du ménage" },
+  { key: "paymentShock", label: "Tolérance au risque" },
+  { key: "horizon", label: "Horizon d’achat" },
+  { key: "propertyType", label: "Type de propriété" },
+  { key: "downPayment", label: "Source de la mise de fonds" },
+  { key: "downPaymentAmount", label: "Montant de la mise de fonds" },
+  { key: "debts", label: "Dettes" },
+  { key: "timeline", label: "Échéancier" },
+  { key: "contact", label: "Coordonnées" },
+] as const;
 
-const STEPS: StepKey[] = [
-  "income",
-  "paymentShock",
-  "horizon",
-  "propertyType",
-  "downPayment",
-  "debts",
-  "timeline",
-  "contact",
-];
+type StepKey = typeof STEPS[number]["key"];
 
 interface Answers {
+  alreadyHasBroker?: boolean;
+  householdIncome?: HouseholdIncome;
+  downPaymentAmount?: DownPaymentAmount;
   income?: IncomeType;
   paymentShock?: PaymentShock;
   horizon?: Horizon;
@@ -73,9 +76,15 @@ export default function BuyerQuiz() {
   const [error, setError] = useState<string | null>(null);
 
   const clampedIndex = Math.min(stepIndex, STEPS.length - 1);
-  const currentStep = STEPS[clampedIndex];
+  const currentStep = STEPS[clampedIndex].key;
   const isLongTerm = currentStep === "timeline" && answers.timeline === "plus_9_mois";
   const timelineNote = useRef<HTMLDivElement>(null);
+  const quizCard = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const card = quizCard.current;
+    if (card && card.getBoundingClientRect().top < 0) card.scrollIntoView({ block: "start" });
+  }, [currentStep]);
 
   useEffect(() => {
     if (isLongTerm) timelineNote.current?.scrollIntoView({ block: "center" });
@@ -85,7 +94,8 @@ export default function BuyerQuiz() {
   const showMobilePreview = preview.hasEnoughInfo && currentStep !== "contact";
 
   function update(patch: Partial<Answers>) {
-    setAnswers((prev) => ({ ...prev, ...patch }));
+    // En cas de retour à la première question, effacer aussi les réponses précédentes.
+    setAnswers((prev) => patch.alreadyHasBroker === true ? { alreadyHasBroker: true } : { ...prev, ...patch });
     setError(null);
   }
 
@@ -100,6 +110,9 @@ export default function BuyerQuiz() {
   const canContinue = useMemo(() => validateStep(currentStep, answers), [currentStep, answers]);
 
   async function handleSubmit() {
+    const { alreadyHasBroker, householdIncome, downPaymentAmount } = answers;
+    if (submitting || !canContinue || alreadyHasBroker !== false || !householdIncome || !downPaymentAmount) return;
+    const qualification: Qualification = { alreadyHasBroker, householdIncome, downPaymentAmount };
     setSubmitting(true);
     setError(null);
 
@@ -115,7 +128,7 @@ export default function BuyerQuiz() {
       const res = await fetch("/api/submit-lead", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...payload, eventId, ...getMetaAttribution() }),
+        body: JSON.stringify({ ...payload, ...qualification, eventId, ...getMetaAttribution() }),
       });
       const data = await res.json();
 
@@ -141,20 +154,44 @@ export default function BuyerQuiz() {
 
   if (submitting) return <LoadingAI />;
 
-  const stepLabels = ["Revenu", "Tolérance au risque", "Horizon d’achat", "Type de propriété", "Mise de fonds", "Dettes", "Échéancier", "Coordonnées"];
+  if (answers.alreadyHasBroker === true) {
+    return (
+      <section className="quiz-card mx-auto max-w-2xl animate-fadeUp" aria-labelledby="broker-end-title">
+        <div role="status">
+          <p className="eyebrow">Fin du questionnaire</p>
+          <h1 className="mt-5 text-2xl font-bold tracking-tight sm:text-3xl" id="broker-end-title">
+            Merci pour ta réponse!
+          </h1>
+          <p className="mt-4 leading-relaxed text-muted">
+            Comme tu travailles déjà avec un courtier hypothécaire, le questionnaire s’arrête ici.
+            Ton courtier pourra comparer les taux fixes et variables avec toi.
+          </p>
+          <p className="result-note mt-5 text-sm">Aucune demande de suivi n’a été envoyée.</p>
+        </div>
+        <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4">
+          <Link href="/" className="cta">Retour à l’accueil <span aria-hidden>→</span></Link>
+          <button className="text-sm font-semibold text-primary underline underline-offset-4"
+            onClick={() => { setAnswers({}); setStepIndex(0); }}>
+            Modifier ma réponse
+          </button>
+        </div>
+      </section>
+    );
+  }
+
   const livePanel = (mobile = false) => (
     <div className="profile-panel">
       <div className="caps-label text-xs font-semibold">TON PROFIL EN DIRECT</div>
       <div className="mt-3 text-xl font-bold tracking-tight">{preview.hasEnoughInfo ? (mobile ? "Profil en cours d’analyse" : preview.label) : "À découvrir"}</div>
       <ScoreGauge score={preview.score ?? 0} active={preview.hasEnoughInfo} />
-      <p className="mt-4 text-xs leading-relaxed text-muted">{preview.hasEnoughInfo ? "Estimation provisoire, affinée avec tes prochaines réponses." : "Réponds aux deux premières questions pour voir ton aperçu."}</p>
+      <p className="mt-4 text-xs leading-relaxed text-muted">{preview.hasEnoughInfo ? "Estimation provisoire, affinée avec tes prochaines réponses." : "Ton aperçu apparaîtra après la question sur la hausse de paiement."}</p>
     </div>
   );
   return (
     <div className="quiz-grid">
       <div>
         {showMobilePreview && <div className="mobile-preview">{livePanel(true)}</div>}
-        <div className="quiz-card">
+        <div className="quiz-card scroll-mt-4" ref={quizCard}>
           <ProgressBar current={clampedIndex + 1} total={STEPS.length} />
           <div key={currentStep} className="mt-9 animate-fadeUp">
             <StepContent step={currentStep} answers={answers} update={update} advance={goNext} />
@@ -177,7 +214,7 @@ export default function BuyerQuiz() {
       <aside className="desktop-profile flex flex-col gap-4">
         {livePanel()}
         <div className="steps-track"><p className="mb-3 text-sm font-bold text-ink">Ton parcours</p>
-          <ol>{stepLabels.map((label,i)=><li key={label} className={i<clampedIndex?"done":i===clampedIndex?"current":""} aria-current={i===clampedIndex?"step":undefined}><span>{i<clampedIndex?"✓":i+1}</span>{label}</li>)}</ol>
+          <ol>{STEPS.map(({key, label},i)=><li key={key} className={i<clampedIndex?"done":i===clampedIndex?"current":""} aria-current={i===clampedIndex?"step":undefined}><span>{i<clampedIndex?"✓":i+1}</span>{label}</li>)}</ol>
         </div>
       </aside>
     </div>
@@ -188,6 +225,12 @@ export default function BuyerQuiz() {
 
 function validateStep(step: StepKey, a: Answers): boolean {
   switch (step) {
+    case "alreadyHasBroker":
+      return a.alreadyHasBroker === false;
+    case "householdIncome":
+      return !!a.householdIncome;
+    case "downPaymentAmount":
+      return !!a.downPaymentAmount;
     case "income":
       return !!a.income;
     case "paymentShock":
@@ -204,6 +247,9 @@ function validateStep(step: StepKey, a: Answers): boolean {
       return !!a.timeline;
     case "contact":
       return (
+        a.alreadyHasBroker === false &&
+        !!a.householdIncome &&
+        !!a.downPaymentAmount &&
         !!a.fullName?.trim() &&
         !!a.email?.trim() &&
         /.+@.+\..+/.test(a.email ?? "") &&
@@ -254,6 +300,39 @@ function StepContent({ step, answers, update, advance }: StepContentProps) {
   };
 
   switch (step) {
+    case "alreadyHasBroker":
+      return (
+        <SingleChoice
+          title="Travailles-tu déjà avec un courtier hypothécaire?"
+          subtitle="Il s’agit de la personne qui t’aide à trouver un prêt hypothécaire pour cet achat."
+          options={BROKER_OPTIONS}
+          value={answers.alreadyHasBroker}
+          onSelect={(v) => {
+            if (v) update({ alreadyHasBroker: true });
+            else pick("alreadyHasBroker", false);
+          }}
+        />
+      );
+    case "householdIncome":
+      return (
+        <SingleChoice
+          title="Quel est le revenu annuel brut de ton ménage?"
+          subtitle="Indique ton revenu avant impôt et ajoute celui des personnes qui achètent avec toi."
+          options={HOUSEHOLD_INCOME_OPTIONS}
+          value={answers.householdIncome}
+          onSelect={(v) => pick("householdIncome", v)}
+        />
+      );
+    case "downPaymentAmount":
+      return (
+        <SingleChoice
+          title="Combien as-tu déjà de côté pour ta mise de fonds?"
+          subtitle="Compte les sommes déjà disponibles pour ton achat."
+          options={DOWN_PAYMENT_AMOUNT_OPTIONS}
+          value={answers.downPaymentAmount}
+          onSelect={(v) => pick("downPaymentAmount", v)}
+        />
+      );
     case "income":
       return (
         <SingleChoice
@@ -331,7 +410,7 @@ function StepTitle({ title, subtitle }: { title: string; subtitle?: string }) {
   );
 }
 
-function SingleChoice<T extends string>({
+function SingleChoice<T extends string | boolean>({
   title,
   subtitle,
   options,
@@ -350,7 +429,7 @@ function SingleChoice<T extends string>({
       <div className="grid gap-3">
         {options.map((opt) => (
           <OptionButton
-            key={opt.value}
+            key={String(opt.value)}
             label={opt.label}
             sublabel={opt.sublabel}
             icon={opt.icon}

@@ -14,13 +14,7 @@ interface PartialProfile {
   debts?: DebtType[];
 }
 
-/**
- * Aperçu en direct pendant le quiz, dès que revenu + tolérance au choc de
- * paiement sont connus (les deux premières questions) — se raffine ensuite
- * si les dettes sont déjà répondues. Volontairement une approximation,
- * jamais le verdict final (voir ui/ScoreGauge "active" + le flou visuel
- * dans BuyerQuiz).
- */
+// L’aperçu dépend du type de revenu, de la réaction à une hausse et des dettes.
 export function computeLivePreview(answers: PartialProfile): LivePreview {
   if (!answers.income || !answers.paymentShock) {
     return { score: null, label: "", hasEnoughInfo: false };

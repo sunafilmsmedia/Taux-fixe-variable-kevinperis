@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { DOWN_PAYMENT_AMOUNTS, HOUSEHOLD_INCOMES } from "./qualification";
 
 const phoneRegex = /^[+]?[\d\s().-]{10,20}$/;
 
@@ -8,6 +9,12 @@ export const buyerInputSchema = z.object({
   email: z.string().trim().email("Courriel invalide"),
   phone: z.string().trim().regex(phoneRegex, "Numéro de téléphone invalide"),
 
+  // Seul un « Non » explicite autorise la création d’une demande.
+  alreadyHasBroker: z.literal(false, {
+    errorMap: () => ({ message: "Le questionnaire est réservé aux personnes sans courtier hypothécaire." }),
+  }),
+  householdIncome: z.enum(HOUSEHOLD_INCOMES),
+  downPaymentAmount: z.enum(DOWN_PAYMENT_AMOUNTS),
   income: z.enum(["salarie", "autonome", "saisonnier_chomage"]),
   paymentShock: z.enum(["pas_grave", "serre", "panique"]),
   horizon: z.enum(["moins_3_ans", "3_5_ans", "5_ans_plus"]),

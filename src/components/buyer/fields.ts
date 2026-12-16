@@ -1,3 +1,9 @@
+import {
+  DOWN_PAYMENT_AMOUNTS,
+  DOWN_PAYMENT_AMOUNT_LABELS,
+  HOUSEHOLD_INCOMES,
+  HOUSEHOLD_INCOME_LABELS,
+} from "@/lib/qualification";
 import type {
   DebtType,
   DownPaymentSource,
@@ -14,6 +20,19 @@ export interface ChoiceOption<T = string> {
   value: T;
   icon?: string;
 }
+
+export const BROKER_OPTIONS: ChoiceOption<boolean>[] = [
+  { label: "Oui", value: true },
+  { label: "Non", value: false },
+];
+
+export const HOUSEHOLD_INCOME_OPTIONS = HOUSEHOLD_INCOMES.map((value) => ({
+  value, label: HOUSEHOLD_INCOME_LABELS[value],
+}));
+
+export const DOWN_PAYMENT_AMOUNT_OPTIONS = DOWN_PAYMENT_AMOUNTS.map((value) => ({
+  value, label: DOWN_PAYMENT_AMOUNT_LABELS[value],
+}));
 
 export const INCOME_OPTIONS: ChoiceOption<IncomeType>[] = [
   { label: "Salarié(e)", sublabel: "Revenu stable, talons de paie", icon: "💼", value: "salarie" },

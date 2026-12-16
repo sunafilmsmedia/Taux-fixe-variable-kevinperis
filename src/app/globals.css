@@ -88,7 +88,7 @@ main { width: 100%; }
 .profile-panel .caps-label { color: var(--lime); }
 .profile-panel .text-muted { color: #d8e7ec; }
 .steps-track { border:1px solid var(--line); border-radius: 16px; padding: 20px; background: #fff; }
-.steps-track li { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--muted); padding: 8px 0; }
+.steps-track li { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--muted); padding: 5px 0; }
 .steps-track li span { display: grid; place-items:center; width: 23px; height: 23px; font-size: 11px; background:#f0f4f3; border-radius: 50%; font-weight: 700; }
 .steps-track li.done span { color:#174e42; background:#ddf6ee; }
 .steps-track li.current { color:var(--green); font-weight:700; }
