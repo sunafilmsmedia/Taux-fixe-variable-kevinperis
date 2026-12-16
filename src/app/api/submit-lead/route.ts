@@ -35,7 +35,7 @@ export async function POST(request: Request) {
     const { result } = await processLead(input);
 
     // Pas de seuil "trop petit" : un premier acheteur qui termine le
-    // questionnaire vaut toujours un suivi de Kevin, peu importe le verdict.
+    // questionnaire vaut toujours un suivi du courtier, peu importe le verdict.
     const crmPayload = buildCrmPayload(input, result.decision);
     const meta = readMetaFields(body);
     const [crm] = await Promise.all([

@@ -14,7 +14,7 @@ import type { BuyerInput, DecisionResult, Timeline, Urgency, Verdict } from "@/t
  * change rien au fait qu'une personne qui "panique" à l'idée d'une hausse de
  * paiement ne devrait pas se faire pousser vers un variable à cause de ça.
  * L'horizon court est donc transmis séparément (shortHorizonNote) comme une
- * piste à discuter avec Kevin (terme plus court), jamais comme un correctif
+ * piste à discuter avec le courtier (terme plus court), jamais comme un correctif
  * au verdict fixe/variable. Voir lib/messages.ts (buildContextNotes).
  */
 export const RISK_POINTS = {
@@ -47,9 +47,10 @@ function relanceDateFromTimeline(timeline: Timeline): string {
     case "3_6_mois":
       d.setUTCDate(d.getUTCDate() + 42);
       break;
-    case "6_12_mois":
+    case "6_9_mois":
       d.setUTCMonth(d.getUTCMonth() + 4);
       break;
+    case "plus_9_mois":
     case "juste_curieux":
     default:
       d.setUTCMonth(d.getUTCMonth() + 6);
@@ -64,8 +65,9 @@ function urgencyFromTimeline(timeline: Timeline): Urgency {
       return "CHAUD";
     case "3_6_mois":
       return "TIEDE";
-    case "6_12_mois":
+    case "6_9_mois":
       return "A_SURVEILLER";
+    case "plus_9_mois":
     case "juste_curieux":
     default:
       return "EXPLORATEUR";

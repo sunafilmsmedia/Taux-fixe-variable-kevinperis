@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type {
   BuyerInput,
@@ -12,6 +12,8 @@ import type {
   PropertyType,
   Timeline,
 } from "@/types/buyer";
+import { LONG_TIMELINE_MESSAGE } from "@/lib/messages";
+import { buyerConfig } from "@/lib/config";
 import ProgressBar from "@/components/ui/ProgressBar";
 import ScoreGauge from "@/components/ui/ScoreGauge";
 import LoadingAI from "./LoadingAI";
@@ -72,11 +74,14 @@ export default function BuyerQuiz() {
 
   const clampedIndex = Math.min(stepIndex, STEPS.length - 1);
   const currentStep = STEPS[clampedIndex];
+  const isLongTerm = currentStep === "timeline" && answers.timeline === "plus_9_mois";
+  const timelineNote = useRef<HTMLDivElement>(null);
 
-  const preview = useMemo(
-    () => computeLivePreview(answers),
-    [answers.income, answers.paymentShock, answers.debts]
-  );
+  useEffect(() => {
+    if (isLongTerm) timelineNote.current?.scrollIntoView({ block: "center" });
+  }, [isLongTerm]);
+
+  const preview = computeLivePreview(answers);
   const showMobilePreview = preview.hasEnoughInfo && currentStep !== "contact";
 
   function update(patch: Partial<Answers>) {
@@ -124,7 +129,7 @@ export default function BuyerQuiz() {
       const elapsed = Date.now() - startedAt;
       const wait = Math.max(1000 - elapsed, 0);
       sessionStorage.setItem(
-        `result:${data.leadId}`,
+        `yc:result:${data.leadId}`,
         JSON.stringify({ result: data.result, input: { ...payload, email: "", phone: "", lastName: "" }, crmSent: data.crmSent })
       );
       setTimeout(() => router.push(data.resultUrl), wait);
@@ -154,11 +159,17 @@ export default function BuyerQuiz() {
           <div key={currentStep} className="mt-9 animate-fadeUp">
             <StepContent step={currentStep} answers={answers} update={update} advance={goNext} />
           </div>
+          {isLongTerm && (
+            <div ref={timelineNote} role="status" className="result-note mt-5 text-sm leading-relaxed">
+              <p className="font-bold">{LONG_TIMELINE_MESSAGE}</p>
+              <p className="mt-1">Tu peux quand même découvrir ton profil et préparer ton budget.</p>
+            </div>
+          )}
           {error && <p role="alert" className="mt-4 rounded-xl border border-danger/30 bg-danger/5 px-4 py-3 text-sm text-danger">{error}</p>}
           <div className="mt-8 flex flex-wrap items-center gap-3">
             {clampedIndex > 0 && <button onClick={goBack} className="h-12 rounded-xl border border-line px-5 text-sm font-semibold text-ink transition hover:bg-tint">← Retour</button>}
             {currentStep === "contact" ? <button onClick={handleSubmit} disabled={!canContinue} className="cta flex-1 disabled:cursor-not-allowed disabled:opacity-40">Voir mon profil <span>→</span></button> :
-              NEEDS_EXPLICIT_CONTINUE.has(currentStep) ? <button onClick={goNext} disabled={!canContinue} className="cta flex-1">Continuer <span>→</span></button> :
+              (currentStep === "debts" || isLongTerm) ? <button onClick={goNext} disabled={!canContinue} className="cta flex-1">Continuer <span>→</span></button> :
               <p className="text-xs text-muted">Sélectionne une réponse pour continuer.</p>}
           </div>
         </div>
@@ -172,8 +183,6 @@ export default function BuyerQuiz() {
     </div>
   );
 }
-
-const NEEDS_EXPLICIT_CONTINUE = new Set<StepKey>(["debts"]);
 
 /* --------------------------- Validation par étape --------------------------- */
 
@@ -298,7 +307,10 @@ function StepContent({ step, answers, update, advance }: StepContentProps) {
           title="Quand achètes-tu?"
           options={TIMELINE_OPTIONS}
           value={answers.timeline}
-          onSelect={(v) => pick("timeline", v)}
+          onSelect={(v) => {
+            if (v === "plus_9_mois") update({ timeline: v });
+            else pick("timeline", v);
+          }}
         />
       );
     case "contact":
@@ -403,7 +415,7 @@ function DebtsStep({ answers, update }: { answers: Answers; update: (patch: Part
         ))}
       </div>
       {selected.length === 0 && (
-        <p className="mt-3 rounded-xl bg-tint px-4 py-3 text-sm text-muted">Aucune dette sélectionnée — touche « Continuer » si c'est exact.</p>
+        <p className="mt-3 rounded-xl bg-tint px-4 py-3 text-sm text-muted">Aucune dette sélectionnée — touche « Continuer » si c’est exact.</p>
       )}
     </div>
   );
@@ -414,13 +426,13 @@ function ContactStep({ answers, update }: { answers: Answers; update: (patch: Pa
     <div>
       <div className="rounded-2xl border border-primary/20 bg-primary/5 p-4 text-center">
         <span className="caps-label text-[11px] font-semibold text-primary">Dernière étape</span>
-        <p className="mt-1 font-serif text-lg font-semibold text-ink">Reçois ton profil complet</p>
+        <p className="mt-1 font-serif text-lg font-semibold text-ink">Découvre ton profil complet</p>
         <p className="mt-1 text-xs text-muted">
-          Dernière étape avant ton analyse personnalisée. Gratuit, sans engagement.
+          Tu pourras ensuite en discuter avec {buyerConfig.brokerName}, courtier hypothécaire.
         </p>
       </div>
 
-      {process.env.NEXT_PUBLIC_ENABLE_LIVE_INTEGRATIONS !== "true" && <p className="mt-4 rounded-xl border border-line bg-tint px-4 py-3 text-xs leading-relaxed text-muted">Version de démonstration : utilise des coordonnées fictives. Aucun prospect n’est transmis au courtier.</p>}
+      {process.env.NEXT_PUBLIC_ENABLE_LIVE_INTEGRATIONS !== "true" && <p className="mt-4 rounded-xl border border-line bg-tint px-4 py-3 text-xs leading-relaxed text-muted">En mode démonstration, utilise des coordonnées fictives. Aucune demande ne sera envoyée à {buyerConfig.brokerFirstName}.</p>}
       <div className="mt-5 space-y-3">
         <Field label="Nom complet" value={answers.fullName ?? ""} onChange={(v) => update({ fullName: v })} />
         <Field label="Courriel" type="email" value={answers.email ?? ""} onChange={(v) => update({ email: v })} />
@@ -434,7 +446,7 @@ function ContactStep({ answers, update }: { answers: Answers; update: (patch: Pa
           onChange={(e) => update({ consentContact: e.target.checked })}
           className="mt-0.5 h-4 w-4 rounded border-line accent-primary"
         />
-        {process.env.NEXT_PUBLIC_ENABLE_LIVE_INTEGRATIONS === "true" ? "J’accepte d’être contacté(e) au sujet de mon profil et de mon projet d’achat." : "Je comprends que ce formulaire est en mode démonstration."}
+        {process.env.NEXT_PUBLIC_ENABLE_LIVE_INTEGRATIONS === "true" ? `J’accepte que ${buyerConfig.brokerName} me contacte au sujet de mon profil et de mon projet d’achat.` : "Je comprends que ce formulaire est en mode démonstration."}
       </label>
     </div>
   );

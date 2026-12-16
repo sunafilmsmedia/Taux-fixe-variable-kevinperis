@@ -14,7 +14,7 @@ export const buyerInputSchema = z.object({
   propertyType: z.enum(["condo", "maison", "duplex"]),
   downPaymentSource: z.enum(["epargne", "reer_celiapp", "don_parents"]),
   debts: z.array(z.enum(["auto", "cartes", "marge"])),
-  timeline: z.enum(["moins_3_mois", "3_6_mois", "6_12_mois", "juste_curieux"]),
+  timeline: z.enum(["moins_3_mois", "3_6_mois", "6_9_mois", "plus_9_mois", "juste_curieux"]),
 
   consentContact: z.literal(true, {
     errorMap: () => ({ message: "Le consentement est requis" }),

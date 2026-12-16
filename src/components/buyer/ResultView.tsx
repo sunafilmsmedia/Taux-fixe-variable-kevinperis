@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import type { BuyerInput, BuyerResult } from "@/types/buyer";
-import { buildContextNotes, buildVerdictContent, formatDateFr } from "@/lib/messages";
+import { LONG_TIMELINE_MESSAGE, buildContextNotes, buildVerdictContent, formatDateFr } from "@/lib/messages";
 import { computeScoreInfo } from "@/lib/score";
 import { formatRatePercent } from "@/lib/format";
 import { buyerConfig } from "@/lib/config";
@@ -17,9 +17,6 @@ interface StoredResult {
   crmSent?: boolean;
 }
 
-// Fond de page maintenant vert foncé — cette carte reste sur un blanc opaque
-// (plutôt qu'un tint translucide sur fond clair comme dans le gabarit
-// d'origine) pour rester lisible peu importe la couleur de page derrière.
 const TONE_BORDER: Record<string, string> = {
   positive: "border-positive/40",
   urgent: "border-danger/40",
@@ -32,14 +29,14 @@ export default function ResultView({ leadId }: { leadId: string }) {
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    const raw = sessionStorage.getItem(`result:${leadId}`);
+    const raw = sessionStorage.getItem(`yc:result:${leadId}`);
     if (raw) { try { setData(JSON.parse(raw) as StoredResult); } catch { setData(null); } }
     setLoaded(true);
   }, [leadId]);
 
   if (loaded && !data) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#f4f5f8] px-6 text-center">
+      <><PageHeader back /><main className="flex min-h-[60vh] items-center justify-center px-6 text-center">
         <div className="rounded-3xl bg-white p-8 shadow-card">
           <h1 className="font-serif text-2xl font-bold text-ink">Résultat introuvable</h1>
           <p className="mt-3 text-muted">Ton résultat n&apos;est plus disponible. Tu peux refaire le quiz en 2 minutes.</p>
@@ -50,12 +47,12 @@ export default function ResultView({ leadId }: { leadId: string }) {
             Recommencer
           </Link>
         </div>
-      </main>
+      </main></>
     );
   }
 
   if (!data) {
-    return <main className="min-h-screen bg-[#f4f5f8]" />;
+    return <main className="min-h-screen bg-tint" />;
   }
 
   const { result, input } = data;
@@ -73,11 +70,13 @@ export default function ResultView({ leadId }: { leadId: string }) {
           <div className="result-heading">
             <span className="caps-label text-xs font-semibold">TON PROFIL HYPOTHÉCAIRE</span>
             <h1 className="mt-4">{input.firstName}, {content.headline.toLowerCase()}.</h1>
-            <p className="mt-4 text-sm text-[#c6d0e8]">Une estimation de ton profil, basée sur tes réponses.</p>
+            <p className="mt-4 text-sm text-[#d8e7ec]">{input.timeline === "plus_9_mois"
+                ? LONG_TIMELINE_MESSAGE + " Garde ce profil comme point de départ et refais le test à l’approche de ton achat."
+                : "Une estimation de ton profil, basée sur tes réponses."}</p>
           </div>
 
           <div className="result-card">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="caps-label text-[11px] font-semibold text-primary">Ta tolérance au risque</span>
               <span className="font-serif text-base font-bold text-ink">{scoreInfo.label}</span>
             </div>
@@ -101,9 +100,9 @@ export default function ResultView({ leadId }: { leadId: string }) {
           )}
 
           <div className="mt-4 rounded-2xl border border-line bg-white p-5 text-sm text-muted">
-            {data.crmSent ? "Suivi suggéré de Kevin autour du " : "Date de suivi suggérée (aucun rendez-vous réservé) : "}
-            <strong className="text-ink">{formatDateFr(decision.relance)}</strong>, selon ton échéancier d'achat.
-            {!data.crmSent && <p className="mt-2 text-xs">Aucune demande de suivi n’a été transmise. Tu peux contacter Kevin directement ci-dessous.</p>}
+            {data.crmSent ? `Suivi suggéré avec ${buyerConfig.brokerFirstName} autour du ` : "Tu peux faire le point sur ton projet le "}
+            <strong className="text-ink">{formatDateFr(decision.relance)}</strong>, selon ton échéancier d’achat.
+            {!data.crmSent && <p className="mt-2 text-xs">Aucune demande de suivi n’a été transmise. Tu peux contacter {buyerConfig.brokerFirstName} directement ci-dessous.</p>}
           </div>
 
           <div className="result-card">
@@ -124,8 +123,7 @@ export default function ResultView({ leadId }: { leadId: string }) {
               </>
             ) : (
               <p className="text-sm leading-relaxed text-muted">
-                Les taux fluctuent quotidiennement — {buyerConfig.brokerName} pourra te donner les taux exacts du jour
-                lors de votre appel.
+                Les taux peuvent varier d’un prêteur à l’autre. Demande à {buyerConfig.brokerFirstName} quelles offres sont disponibles pour ton projet.
               </p>
             )}
           </div>
@@ -134,7 +132,7 @@ export default function ResultView({ leadId }: { leadId: string }) {
             <h2 className="mb-3 font-serif text-lg font-bold text-ink">Ton analyse personnalisée</h2>
             <div className="space-y-3 text-sm leading-relaxed text-ink/90">
               {aiResponse.split("\n").map((line, i) =>
-                line.trim() === "" ? <div key={i} className="h-1" /> : <p key={i} className={["Résumé simple","Ce que notre analyse indique","Pourquoi ce profil","Prochaine étape avec Kevin"].includes(line.trim()) ? "font-bold text-ink" : ""}>{line}</p>
+                line.trim() === "" ? <div key={i} className="h-1" /> : <p key={i} className={["Résumé simple","Ce que notre analyse indique","Pourquoi ce profil",`Prochaine étape avec ${buyerConfig.brokerFirstName}`].includes(line.trim()) ? "font-bold text-ink" : ""}>{line}</p>
               )}
             </div>
           </div>
@@ -142,7 +140,7 @@ export default function ResultView({ leadId }: { leadId: string }) {
           <p className="mt-6 rounded-2xl border border-line bg-tint p-4 text-xs leading-relaxed text-muted">
             Ce résultat est fourni à titre informatif seulement, à partir des informations fournies. Il ne constitue
             pas un conseil financier personnalisé ni une approbation de prêt. Le profil de risque et la
-            recommandation fixe/variable doivent être confirmés par Kevin Péris à partir de ton dossier complet avant
+            recommandation fixe/variable doivent être confirmés par {buyerConfig.brokerName} à partir de ton dossier complet avant
             toute décision d&apos;achat.
           </p>
 

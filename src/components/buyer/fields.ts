@@ -54,6 +54,7 @@ export const DEBT_OPTIONS: ChoiceOption<DebtType>[] = [
 export const TIMELINE_OPTIONS: ChoiceOption<Timeline>[] = [
   { label: "Moins de 3 mois", icon: "🔥", value: "moins_3_mois" },
   { label: "3 à 6 mois", icon: "📅", value: "3_6_mois" },
-  { label: "6 à 12 mois", icon: "🗓️", value: "6_12_mois" },
+  { label: "6 à 9 mois", icon: "🗓️", value: "6_9_mois" },
+  { label: "Plus de 9 mois", icon: "🏡", value: "plus_9_mois" },
   { label: "Juste curieux pour l'instant", icon: "👀", value: "juste_curieux" },
 ];

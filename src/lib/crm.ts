@@ -89,11 +89,7 @@ export interface CrmSyncResult {
   error?: string;
 }
 
-// Webhook GoHighLevel / LeadConnector — pas encore connu pour Kevin (nouveau
-// client). Tant que CRM_WEBHOOK_URL n'est pas défini, on logue le lead côté
-// serveur au lieu de l'envoyer, pour ne jamais polluer un CRM de production
-// par erreur. À coller dans .env (ou les variables d'environnement Vercel)
-// une fois le webhook de Kevin confirmé — voir .env.example.
+// Le webhook du courtier reste désactivé en démonstration.
 const CRM_WEBHOOK_URL = process.env.ENABLE_LIVE_INTEGRATIONS === "true" ? process.env.CRM_WEBHOOK_URL : undefined;
 
 /**

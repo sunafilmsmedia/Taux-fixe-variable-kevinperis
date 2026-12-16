@@ -39,7 +39,8 @@ export const DEBT_LABELS: Record<DebtType, string> = {
 export const TIMELINE_LABELS: Record<Timeline, string> = {
   moins_3_mois: "Moins de 3 mois",
   "3_6_mois": "3 à 6 mois",
-  "6_12_mois": "6 à 12 mois",
+  "6_9_mois": "6 à 9 mois",
+  plus_9_mois: "Plus de 9 mois",
   juste_curieux: "Juste curieux pour l'instant",
 };
 

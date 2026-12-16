@@ -4,7 +4,7 @@ export type Horizon = "moins_3_ans" | "3_5_ans" | "5_ans_plus";
 export type PropertyType = "condo" | "maison" | "duplex";
 export type DownPaymentSource = "epargne" | "reer_celiapp" | "don_parents";
 export type DebtType = "auto" | "cartes" | "marge";
-export type Timeline = "moins_3_mois" | "3_6_mois" | "6_12_mois" | "juste_curieux";
+export type Timeline = "moins_3_mois" | "3_6_mois" | "6_9_mois" | "plus_9_mois" | "juste_curieux";
 
 export type Verdict =
   | "VARIABLE_ENVISAGEABLE"

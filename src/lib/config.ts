@@ -1,19 +1,17 @@
-/**
- * Configuration globale de l'outil premier acheteur.
- *
- * Coordonnées confirmées via la carte d'affaires et la palette fournies par
- * Kevin le 2026-11-03. Pixel Meta : voir src/lib/pixel.ts. Clarity pas encore
- * connu — voir NEXT_PUBLIC_CLARITY_ID dans .env.example.
- */
+// Coordonnées publiques confirmées sur la fiche Multi-Prêts du courtier.
 export const buyerConfig = {
-  brokerName: "Kevin Péris",
-  brokerTitle: "Courtier hypothécaire · Multi-Prêts Hypothèques",
-  brokerPhone: "819 319-9783",
-  brokerPhoneTel: "+18193199783",
-  brokerEmail: "kperis@multi-prets.ca",
-  brokerWebsite: "https://kevinperis.com",
-  // Pas de lien d'agenda en ligne connu pour l'instant — le CTA principal
-  // est "Appeler" / "Texter" / "Courriel", voir ui/BrokerCard.tsx.
+  brokerName: "Yannick Charette",
+  brokerFirstName: "Yannick",
+  brokerTitle: "Courtier hypothécaire",
+  agency: "Multi-Prêts Hypothèques",
+  brokerPhone: "514 971-7152",
+  brokerPhoneTel: "+15149717152",
+  brokerEmail: "ycharette@multi-prets.ca",
+  brokerWebsite: "https://www.multi-prets.com/fr/courtier-hypothecaire/yannick-charette/",
+  brokerPhoto: "/yannick-charette.jpg",
+  brokerLogo: "/yannick-charette-logo.png",
+  regions: "Rive-Sud, Montérégie et Montréal",
+  siteUrl: "https://taux-yannickcharette.vercel.app",
   calendarLink: "",
 };
 

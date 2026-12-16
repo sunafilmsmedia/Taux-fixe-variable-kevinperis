@@ -3,15 +3,29 @@ import Script from "next/script";
 import "./globals.css";
 import { META_PIXEL_ID } from "@/lib/pixel";
 
+import Image from "next/image";
+import { buyerConfig as broker } from "@/lib/config";
+
+const title = "Taux fixe ou variable? | " + broker.brokerName;
+const description = "Explore ton profil hypothécaire en 2 minutes avec " + broker.brokerName
+  + ", courtier hypothécaire chez " + broker.agency + ".";
+
 export const metadata: Metadata = {
-  title: "Repère | Taux fixe ou variable — Kevin Péris",
-  description:
-    "Taux fixe ou variable : lequel choisir pour ton premier achat? Découvre ton profil de risque en quelques questions — analyse gratuite et personnalisée par Kevin Péris, courtier hypothécaire chez Multi-Prêts Hypothèques.",
+  metadataBase: new URL(broker.siteUrl),
+  title,
+  description,
+  openGraph: {
+    type: "website",
+    locale: "fr_CA",
+    title,
+    description,
+    siteName: broker.brokerName,
+    url: broker.siteUrl,
+    images: [{ url: broker.brokerPhoto, width: 920, height: 1000, alt: broker.brokerName }],
+  },
+  twitter: { card: "summary", title, description, images: [broker.brokerPhoto] },
 };
 
-// Pixel Meta « Pixel de Kevin » (1388001303411655, compte pub
-// Facebook_Ads_Kevin_Peris) — codé par défaut, NEXT_PUBLIC_META_PIXEL_ID peut
-// le remplacer. Clarity : ne s'injecte que si NEXT_PUBLIC_CLARITY_ID est défini.
 const CLARITY_ID = process.env.NEXT_PUBLIC_ENABLE_LIVE_INTEGRATIONS === "true" ? process.env.NEXT_PUBLIC_CLARITY_ID : undefined;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -56,9 +70,23 @@ fbq('track', 'PageView');`}
         )}
         {children}
         <footer className="site-footer">
-          <a href="https://sunafilmsmedia.com" target="_blank" rel="noopener noreferrer" style={{ color: 'inherit', textDecoration: 'underline' }}>
-            Conçu par Suna Films Media
-          </a>
+          <div className="site-shell footer-content">
+            <a href={broker.brokerWebsite} target="_blank" rel="noopener noreferrer"
+              aria-label={"Fiche de " + broker.brokerName + " chez " + broker.agency}>
+              <Image unoptimized width={723} height={231} className="agency-logo"
+                src="/multi-prets-hypotheques.webp" alt={broker.agency} />
+            </a>
+            <div className="footer-info">
+              <p><strong>{broker.brokerName}</strong> · {broker.regions}</p>
+              <div>
+                <a href={"tel:" + broker.brokerPhoneTel}>{broker.brokerPhone}</a>
+                <a href={"mailto:" + broker.brokerEmail}>{broker.brokerEmail}</a>
+              </div>
+            </div>
+            <a className="credit" href="https://sunafilmsmedia.com" target="_blank" rel="noopener noreferrer">
+              Conçu par Suna Films Media
+            </a>
+          </div>
         </footer>
       </body>
     </html>

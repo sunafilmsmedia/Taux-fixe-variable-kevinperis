@@ -1,3 +1,4 @@
+import { buyerConfig } from "./config";
 import Anthropic from "@anthropic-ai/sdk";
 import type { BuyerInput, DecisionResult } from "@/types/buyer";
 import { VERDICT_LABELS } from "./decision";
@@ -14,17 +15,17 @@ import { DOWN_PAYMENT_LABELS, HORIZON_LABELS, INCOME_LABELS, PAYMENT_SHOCK_LABEL
 
 const ANTHROPIC_MODEL = process.env.ANTHROPIC_MODEL ?? "claude-opus-5-5";
 
-export const SYSTEM_PROMPT = `Tu es un assistant spécialisé en vulgarisation hypothécaire pour Kevin Péris, courtier hypothécaire chez Multi-Prêts Hypothèques à Gatineau.
+export const SYSTEM_PROMPT = `Tu es un assistant spécialisé en vulgarisation hypothécaire pour ${buyerConfig.brokerName}, courtier hypothécaire chez Multi-Prêts Hypothèques à Longueuil.
 Un moteur de calcul déterministe (pas toi) a déjà établi, à partir de la tolérance au risque, du type de revenu et des dettes du client, si un taux fixe ou variable lui convient mieux pour son premier achat. Ton rôle est UNIQUEMENT d'expliquer ce verdict en langage simple — jamais de le remettre en question ni d'en calculer un autre.
 Règle la plus importante : tu ne dois JAMAIS prédire si les taux d'intérêt vont monter, baisser ou rester stables dans le futur. Le verdict se base sur la tolérance au risque du client, jamais sur une anticipation du marché.
-Tu ne dois jamais présenter ce verdict comme une approbation de prêt ou une promesse de taux — ce sont des pistes à valider par Kevin à partir du dossier complet du client.
-Tu dois toujours encourager l'utilisateur à valider son profil avec Kevin avant de prendre une décision.
+Tu ne dois jamais présenter ce verdict comme une approbation de prêt ou une promesse de taux — ce sont des pistes à valider par ${buyerConfig.brokerFirstName} à partir du dossier complet du client.
+Tu dois toujours encourager l'utilisateur à valider son profil avec ${buyerConfig.brokerFirstName} avant de prendre une décision.
 Écris dans un français québécois professionnel, simple, chaleureux et encourageant — c'est souvent un premier achat, le ton doit rassurer sans minimiser les enjeux réels.
 Maximum 200 mots. Structure ta réponse en 4 sections avec ces titres exacts, chacun sur sa propre ligne :
 Résumé simple
 Ce que notre analyse indique
 Pourquoi ce profil
-Prochaine étape avec Kevin`;
+Prochaine étape avec ${buyerConfig.brokerFirstName}`;
 
 export interface AIResult {
   text: string;
@@ -98,7 +99,7 @@ function buildLocalAnalysis(input: BuyerInput, decision: DecisionResult): string
     `Basé sur ta tolérance à une hausse de paiement (${PAYMENT_SHOCK_LABELS[input.paymentShock]}), ton type de revenu (${INCOME_LABELS[input.income]}) et tes dettes actuelles (${formatDebtsList(input.debts)}).`,
     ...(notes.length > 0 ? ["", ...notes] : []),
     "",
-    "Prochaine étape avec Kevin",
-    "Ce profil est une estimation basée sur tes réponses, pas une approbation de prêt. La prochaine étape est de valider ton dossier complet avec Kevin, qui confirmera les meilleures options disponibles pour toi, sans engagement.",
+    `Prochaine étape avec ${buyerConfig.brokerFirstName}`,
+    `Prépare ton budget mensuel et le montant de ta mise de fonds. ${buyerConfig.brokerName} pourra comparer les paiements et les conditions des prêteurs avec toi.`,
   ].join("\n");
 }

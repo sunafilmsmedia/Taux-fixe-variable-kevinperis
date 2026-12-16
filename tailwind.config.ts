@@ -1,21 +1,19 @@
 import type { Config } from "tailwindcss";
 
-// Palette reprise de KP_Palette-couleurs.pdf (fournie par Kevin) :
-// taupe #B4BED7, bleu #8398EC, blanc #E5E3DC, vert #2949D6, noir #17243F.
 const config: Config = {
   content: ["./src/**/*.{js,ts,jsx,tsx,mdx}"],
   theme: {
     extend: {
       colors: {
-        primary: "#2949D6", // vert profond de la palette KP
-        "primary-deep": "#162444",
-        "primary-light": "#1836B7",
-        accent: "#8398EC", // bleu de la palette KP
-        taupe: "#B4BED7",
-        ink: "#17243F",
-        muted: "#65718A",
-        line: "#DBE1ED",
-        tint: "#EFF2F8", // dérivé plus clair du blanc E5E3DC pour le fond de page
+        primary: "#346f1b",
+        "primary-deep": "#082539",
+        "primary-light": "#75bb23",
+        accent: "#549a32",
+        taupe: "#a4b9bd",
+        ink: "#082539",
+        muted: "#50626b",
+        line: "#dbe5e2",
+        tint: "#eef5ed",
         card: "#FFFFFF",
         danger: "#B3473A",
         positive: "#237C68",

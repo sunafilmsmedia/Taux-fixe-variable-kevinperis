@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="13" fill="#082539" />
+  <g fill="white" font-family="Georgia,serif" font-size="39"><text x="5" y="39">Y</text><text x="29" y="51">C</text></g>
+  <circle cx="21" cy="47" r="3" fill="#75bb23" />
+</svg>
