@@ -30,9 +30,11 @@ import { getMetaAttribution, trackPixel } from "@/lib/pixel";
 
 type StepKey =
   | "income"
+  | "householdIncome"
   | "paymentShock"
   | "horizon"
   | "propertyType"
+  | "downPaymentAmount"
   | "downPayment"
   | "debts"
   | "timeline"
@@ -40,9 +42,11 @@ type StepKey =
 
 const STEPS: StepKey[] = [
   "income",
+  "householdIncome",
   "paymentShock",
   "horizon",
   "propertyType",
+  "downPaymentAmount",
   "downPayment",
   "debts",
   "timeline",
@@ -51,9 +55,11 @@ const STEPS: StepKey[] = [
 
 interface Answers {
   income?: IncomeType;
+  householdIncome?: number;
   paymentShock?: PaymentShock;
   horizon?: Horizon;
   propertyType?: PropertyType;
+  downPaymentAmount?: number;
   downPaymentSource?: DownPaymentSource;
   debts?: DebtType[];
   timeline?: Timeline;
@@ -212,7 +218,11 @@ export default function BuyerQuiz() {
   );
 }
 
-const NEEDS_EXPLICIT_CONTINUE = new Set<StepKey>(["debts"]);
+const NEEDS_EXPLICIT_CONTINUE = new Set<StepKey>(["householdIncome", "downPaymentAmount", "debts"]);
+
+// Bornes alignées sur lib/validation.ts (le serveur revalide de toute façon).
+const MIN_HOUSEHOLD_INCOME = 1000;
+const MAX_MONEY = 10_000_000;
 
 /* --------------------------- Validation par étape --------------------------- */
 
@@ -220,12 +230,21 @@ function validateStep(step: StepKey, a: Answers): boolean {
   switch (step) {
     case "income":
       return !!a.income;
+    case "householdIncome":
+      return (
+        a.householdIncome !== undefined &&
+        a.householdIncome >= MIN_HOUSEHOLD_INCOME &&
+        a.householdIncome <= MAX_MONEY
+      );
     case "paymentShock":
       return !!a.paymentShock;
     case "horizon":
       return !!a.horizon;
     case "propertyType":
       return !!a.propertyType;
+    case "downPaymentAmount":
+      // 0 $ est une réponse valide (pas encore de mise de fonds).
+      return a.downPaymentAmount !== undefined && a.downPaymentAmount >= 0 && a.downPaymentAmount <= MAX_MONEY;
     case "downPayment":
       return !!a.downPaymentSource;
     case "debts":
@@ -258,9 +277,11 @@ function buildPayload(a: Answers): BuyerInput {
     email: a.email?.trim() ?? "",
     phone: a.phone?.trim() ?? "",
     income: a.income!,
+    householdIncome: a.householdIncome!,
     paymentShock: a.paymentShock!,
     horizon: a.horizon!,
     propertyType: a.propertyType!,
+    downPaymentAmount: a.downPaymentAmount!,
     downPaymentSource: a.downPaymentSource!,
     debts: a.debts ?? [],
     timeline: a.timeline!,
@@ -293,6 +314,19 @@ function StepContent({ step, answers, update, advance }: StepContentProps) {
           onSelect={(v) => pick("income", v)}
         />
       );
+    case "householdIncome":
+      return (
+        <MoneyStep
+          title="Quel est le revenu brut annuel de ton ménage?"
+          subtitle="Avant impôts, pour toutes les personnes qui achètent avec toi. Une approximation suffit."
+          placeholder="Ex. : 95 000"
+          value={answers.householdIncome}
+          onChange={(v) => update({ householdIncome: v })}
+          onEnter={() => {
+            if (validateStep("householdIncome", answers)) advance();
+          }}
+        />
+      );
     case "paymentShock":
       return (
         <SingleChoice
@@ -318,6 +352,19 @@ function StepContent({ step, answers, update, advance }: StepContentProps) {
           options={PROPERTY_TYPE_OPTIONS}
           value={answers.propertyType}
           onSelect={(v) => pick("propertyType", v)}
+        />
+      );
+    case "downPaymentAmount":
+      return (
+        <MoneyStep
+          title="Combien as-tu de mise de fonds?"
+          subtitle="Le montant que tu prévois mettre sur l'achat. Une approximation suffit — inscris 0 si tu n'en as pas encore."
+          placeholder="Ex. : 30 000"
+          value={answers.downPaymentAmount}
+          onChange={(v) => update({ downPaymentAmount: v })}
+          onEnter={() => {
+            if (validateStep("downPaymentAmount", answers)) advance();
+          }}
         />
       );
     case "downPayment":
@@ -423,6 +470,49 @@ function OptionButton({
         {selected ? "✓" : ""}
       </span>
     </button>
+  );
+}
+
+function MoneyStep({
+  title,
+  subtitle,
+  placeholder,
+  value,
+  onChange,
+  onEnter,
+}: {
+  title: string;
+  subtitle?: string;
+  placeholder?: string;
+  value?: number;
+  onChange: (v: number | undefined) => void;
+  onEnter: () => void;
+}) {
+  const display = value === undefined ? "" : value.toLocaleString("fr-CA", { maximumFractionDigits: 0 });
+
+  return (
+    <div>
+      <StepTitle title={title} subtitle={subtitle} />
+      <div className="relative">
+        <input
+          type="text"
+          inputMode="numeric"
+          autoFocus
+          aria-label={title}
+          placeholder={placeholder}
+          value={display}
+          onChange={(e) => {
+            const digits = e.target.value.replace(/\D/g, "").slice(0, 8);
+            onChange(digits === "" ? undefined : Number(digits));
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") onEnter();
+          }}
+          className="h-16 w-full rounded-2xl border border-line bg-white pl-5 pr-12 text-2xl font-bold text-ink placeholder:text-lg placeholder:font-normal placeholder:text-muted/60 focus:border-primary focus:outline-none"
+        />
+        <span className="pointer-events-none absolute right-5 top-1/2 -translate-y-1/2 text-xl font-bold text-muted">$</span>
+      </div>
+    </div>
   );
 }
 

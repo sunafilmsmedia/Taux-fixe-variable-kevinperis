@@ -2,7 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import type { BuyerInput, DecisionResult } from "@/types/buyer";
 import { VERDICT_LABELS } from "./decision";
 import { buildContextNotes, buildVerdictContent } from "./messages";
-import { DOWN_PAYMENT_LABELS, HORIZON_LABELS, INCOME_LABELS, PAYMENT_SHOCK_LABELS, PROPERTY_TYPE_LABELS, TIMELINE_LABELS, formatDebtsList } from "./format";
+import { DOWN_PAYMENT_LABELS, HORIZON_LABELS, INCOME_LABELS, PAYMENT_SHOCK_LABELS, PROPERTY_TYPE_LABELS, TIMELINE_LABELS, formatDebtsList, formatMoney } from "./format";
 
 /**
  * Génération de la réponse IA personnalisée (côté serveur uniquement).
@@ -17,6 +17,7 @@ const ANTHROPIC_MODEL = process.env.ANTHROPIC_MODEL ?? "claude-opus-5-5";
 export const SYSTEM_PROMPT = `Tu es un assistant spécialisé en vulgarisation hypothécaire pour Kevin Péris, courtier hypothécaire chez Multi-Prêts Hypothèques à Gatineau.
 Un moteur de calcul déterministe (pas toi) a déjà établi, à partir de la tolérance au risque, du type de revenu et des dettes du client, si un taux fixe ou variable lui convient mieux pour son premier achat. Ton rôle est UNIQUEMENT d'expliquer ce verdict en langage simple — jamais de le remettre en question ni d'en calculer un autre.
 Règle la plus importante : tu ne dois JAMAIS prédire si les taux d'intérêt vont monter, baisser ou rester stables dans le futur. Le verdict se base sur la tolérance au risque du client, jamais sur une anticipation du marché.
+Le revenu du ménage et le montant de la mise de fonds te sont fournis comme contexte seulement : tu ne dois JAMAIS calculer ni avancer une capacité d'emprunt, un prix d'achat ou un paiement mensuel à partir de ces chiffres, sauf si un montant figure déjà tel quel dans les points additionnels fournis.
 Tu ne dois jamais présenter ce verdict comme une approbation de prêt ou une promesse de taux — ce sont des pistes à valider par Kevin à partir du dossier complet du client.
 Tu dois toujours encourager l'utilisateur à valider son profil avec Kevin avant de prendre une décision.
 Écris dans un français québécois professionnel, simple, chaleureux et encourageant — c'est souvent un premier achat, le ton doit rassurer sans minimiser les enjeux réels.
@@ -68,9 +69,11 @@ function buildUserPrompt(input: BuyerInput, decision: DecisionResult): string {
 
 Prénom : ${input.firstName}
 Type de revenu : ${INCOME_LABELS[input.income]}
+Revenu brut annuel du ménage : ${formatMoney(input.householdIncome)}
 Réaction à une hausse de paiement de 200$/mois : ${PAYMENT_SHOCK_LABELS[input.paymentShock]}
 Durée prévue dans la maison : ${HORIZON_LABELS[input.horizon]}
 Type de propriété : ${PROPERTY_TYPE_LABELS[input.propertyType]}
+Montant de la mise de fonds : ${formatMoney(input.downPaymentAmount)}
 Source de la mise de fonds : ${DOWN_PAYMENT_LABELS[input.downPaymentSource]}
 Dettes actuelles : ${formatDebtsList(input.debts)}
 Échéancier d'achat : ${TIMELINE_LABELS[input.timeline]}

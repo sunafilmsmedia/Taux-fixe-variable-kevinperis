@@ -48,6 +48,23 @@ export function formatRatePercent(value: number | null | undefined): string {
   return `${value.toLocaleString("fr-CA", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} %`;
 }
 
+export function formatMoney(value: number): string {
+  return `${Math.round(value).toLocaleString("fr-CA", { maximumFractionDigits: 0 })} $`;
+}
+
+/**
+ * Prix d'achat maximal permis par la règle canadienne de mise de fonds
+ * minimale (5 % sur les premiers 500 000 $, 10 % sur la tranche jusqu'à
+ * 1,5 M$, 20 % à partir de 1,5 M$). Ce n'est PAS une capacité d'emprunt :
+ * seulement le plafond que la mise de fonds autorise, peu importe le revenu.
+ */
+export function maxPriceFromDownPayment(downPayment: number): number {
+  if (downPayment <= 0) return 0;
+  if (downPayment <= 25_000) return downPayment / 0.05;
+  if (downPayment < 125_000) return 500_000 + (downPayment - 25_000) / 0.1;
+  return Math.max(1_499_999, downPayment / 0.2);
+}
+
 export function formatDebtsList(debts: DebtType[]): string {
   return debts.length > 0 ? debts.map((d) => DEBT_LABELS[d]).join(", ") : "aucune";
 }

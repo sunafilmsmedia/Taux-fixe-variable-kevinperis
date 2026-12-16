@@ -8,6 +8,7 @@ import {
   PROPERTY_TYPE_LABELS,
   TIMELINE_LABELS,
   formatDebtsList,
+  formatMoney,
 } from "./format";
 import { formatDateFr } from "./messages";
 
@@ -52,6 +53,7 @@ export function buildCrmPayload(input: BuyerInput, decision: DecisionResult): Cr
     lead_type,
   ];
   if (decision.debtsCount > 0) tags.push("A des dettes actuelles");
+  if (input.downPaymentAmount <= 0) tags.push("Aucune mise de fonds");
   if (input.downPaymentSource === "don_parents") tags.push("Mise de fonds - Don familial");
   if (input.downPaymentSource === "reer_celiapp") tags.push("Mise de fonds - REER/CELIAPP");
   if (input.propertyType === "duplex") tags.push("Achat plex (duplex, triplex, 4+)");
@@ -67,10 +69,15 @@ export function buildCrmPayload(input: BuyerInput, decision: DecisionResult): Cr
     tags,
     customFields: {
       income: INCOME_LABELS[input.income],
+      // Revenu brut annuel du ménage — nombre brut + version lisible.
+      householdIncome: input.householdIncome,
+      householdIncomeLabel: formatMoney(input.householdIncome),
       // « Si ton paiement montait de 200 $/mois demain, tu le vivrais comment? »
       paymentShock: PAYMENT_SHOCK_LABELS[input.paymentShock],
       horizon: HORIZON_LABELS[input.horizon],
       propertyType: PROPERTY_TYPE_LABELS[input.propertyType],
+      downPaymentAmount: input.downPaymentAmount,
+      downPaymentAmountLabel: formatMoney(input.downPaymentAmount),
       downPaymentSource: DOWN_PAYMENT_LABELS[input.downPaymentSource],
       debts: formatDebtsList(input.debts),
       timeline: TIMELINE_LABELS[input.timeline],

@@ -1,4 +1,5 @@
 import type { BuyerInput, DecisionResult, Verdict } from "@/types/buyer";
+import { formatMoney, maxPriceFromDownPayment } from "./format";
 
 export interface VerdictContent {
   verdict: Verdict;
@@ -74,6 +75,18 @@ export function buildContextNotes(input: BuyerInput): string[] {
   if (input.propertyType === "duplex") {
     notes.push(
       "Un revenu de loyer peut parfois être considéré dans ta capacité d'emprunt pour un plex (duplex, triplex, 4+ logements) — à valider avec Kevin."
+    );
+  }
+  if (input.downPaymentAmount <= 0) {
+    notes.push(
+      "Tu n'as pas encore de mise de fonds : il faut au minimum 5 % du prix d'achat. Kevin peut t'aider à bâtir un plan pour y arriver (CELIAPP, RAP, épargne)."
+    );
+  } else if (input.propertyType !== "duplex") {
+    // Plex exclu : la mise de fonds minimale y dépend du nombre de logements
+    // et de l'occupation — à valider par Kevin, pas à estimer ici.
+    const maxPrice = Math.floor(maxPriceFromDownPayment(input.downPaymentAmount) / 1000) * 1000;
+    notes.push(
+      `Avec ${formatMoney(input.downPaymentAmount)} de mise de fonds, la règle de la mise de fonds minimale te permet de viser une propriété jusqu'à environ ${formatMoney(maxPrice)}. C'est un plafond théorique : ta vraie capacité d'achat dépend aussi du revenu de ton ménage et de tes dettes — c'est ce que Kevin va calculer avec toi.`
     );
   }
   if (input.downPaymentSource === "don_parents") {

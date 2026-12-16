@@ -1,9 +1,9 @@
 # Taux fixe ou variable — Kevin Péris
 
 Outil de profilage pour Kevin Péris, courtier hypothécaire chez Multi-Prêts Hypothèques (Gatineau).
-Un premier acheteur répond à 7 questions (revenu, tolérance à une hausse de paiement, durée de
-détention prévue, type de propriété, source de la mise de fonds, dettes actuelles, échéancier
-d'achat) et l'app applique un moteur de décision **déterministe** (pas une IA) pour déterminer si
+Un premier acheteur répond à 9 questions (type de revenu, revenu brut annuel du ménage, tolérance à une hausse de
+paiement, durée de détention prévue, type de propriété, montant de la mise de fonds, source de la
+mise de fonds, dettes actuelles, échéancier d'achat) et l'app applique un moteur de décision **déterministe** (pas une IA) pour déterminer si
 un taux **fixe** ou **variable** lui convient mieux, avec quatre niveaux de verdict :
 
 - **VARIABLE_ENVISAGEABLE** — revenu stable, peu de dettes, à l'aise avec une hausse de paiement :
@@ -46,7 +46,7 @@ halluciné.
 
 ## Flux
 
-Page unique (`src/components/buyer/BuyerQuiz.tsx`) : hero → questionnaire en 8 étapes →
+Page unique (`src/components/buyer/BuyerQuiz.tsx`) : hero → questionnaire en 10 étapes →
 `POST /api/submit-lead` (validation Zod → décision → taux du marché → texte IA → CRM) → résultat,
 sans changement d'URL.
 

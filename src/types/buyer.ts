@@ -23,23 +23,30 @@ export interface BuyerInput {
   // 1. Type de revenu.
   income: IncomeType;
 
-  // 2. Tolérance au choc de paiement (+200$/mois) — facteur dominant du verdict.
+  // 2. Revenu brut annuel du ménage ($) — contexte pour Kevin (CRM + analyse),
+  //    n'entre pas dans le score fixe/variable.
+  householdIncome: number;
+
+  // 3. Tolérance au choc de paiement (+200$/mois) — facteur dominant du verdict.
   paymentShock: PaymentShock;
 
-  // 3. Durée prévue de détention — n'influence jamais le verdict fixe/variable,
+  // 4. Durée prévue de détention — n'influence jamais le verdict fixe/variable,
   //    voir lib/decision.ts (shortHorizonNote).
   horizon: Horizon;
 
-  // 4. Type de propriété.
+  // 5. Type de propriété.
   propertyType: PropertyType;
 
-  // 5. Source de la mise de fonds.
+  // 6. Montant de la mise de fonds ($) — 0 = pas encore de mise de fonds.
+  downPaymentAmount: number;
+
+  // 7. Source de la mise de fonds.
   downPaymentSource: DownPaymentSource;
 
-  // 6. Dettes actuelles — [] = aucune.
+  // 8. Dettes actuelles — [] = aucune.
   debts: DebtType[];
 
-  // 7. Échéancier d'achat — détermine l'urgence et la date de rappel.
+  // 9. Échéancier d'achat — détermine l'urgence et la date de rappel.
   timeline: Timeline;
 
   consentContact: boolean;
