@@ -32,7 +32,7 @@ export interface AIResult {
 }
 
 export async function generateAnalysis(input: BuyerInput, decision: DecisionResult): Promise<AIResult> {
-  const apiKey = process.env.ANTHROPIC_API_KEY;
+  const apiKey = process.env.ENABLE_LIVE_INTEGRATIONS === "true" ? process.env.ANTHROPIC_API_KEY : undefined;
 
   if (!apiKey) {
     return { text: buildLocalAnalysis(input, decision), generated: false };

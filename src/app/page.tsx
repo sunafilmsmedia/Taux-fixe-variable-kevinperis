@@ -1,42 +1,40 @@
 import BrokerCard from "@/components/ui/BrokerCard";
-import HookHeadline from "@/components/ui/HookHeadline";
+import PageHeader from "@/components/ui/PageHeader";
 import TrackedLink from "@/components/ui/TrackedLink";
-import { buyerConfig } from "@/lib/config";
 
 export default function LandingPage() {
+  const points = [[0,67],[18,47],[35,57],[51,30],[67,43],[83,19],[100,34]];
   return (
-    <main className="min-h-screen bg-gradient-to-b from-primary-deep via-primary to-primary-deep">
-      <header className="mx-auto flex w-full max-w-[1280px] justify-center px-6 pt-8">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logo-kp.jpg" alt={buyerConfig.brokerName} className="h-16 w-16 rounded-full object-cover shadow-card" />
-      </header>
-
-      <div className="mx-auto flex w-full max-w-2xl flex-col items-center px-6 py-10 text-center">
-        <span className="caps-label inline-flex items-center gap-2 rounded-full border border-line bg-white px-4 py-1.5 text-[11px] font-semibold text-primary shadow-card">
-          ⏱️ 2 minutes · sans engagement
-        </span>
-
-        <HookHeadline />
-
-        <p className="mt-6 text-lg text-white/75">
-          Réponds à quelques questions sur ta situation et découvre ton profil — taux fixe ou variable, lequel te
-          convient pour ton premier achat? Analyse gratuite et personnalisée par {buyerConfig.brokerName}.
-        </p>
-
-        <TrackedLink
-          href="/quiz"
-          event="ViewContent"
-          className="mt-8 inline-flex h-14 items-center justify-center rounded-2xl bg-[#E5E3DC] px-8 text-base font-bold text-primary shadow-glow transition hover:bg-white"
-        >
-          Découvrir mon profil →
-        </TrackedLink>
-
-        <div className="silver-line mt-10 mb-10 w-full max-w-xs" />
-
-        <div className="w-full max-w-sm">
-          <BrokerCard />
-        </div>
-      </div>
-    </main>
+    <>
+      <PageHeader />
+      <main className="site-shell">
+        <section className="hero">
+          <div>
+            <div className="eyebrow"><span className="h-2 w-2 rounded-full bg-primary" /> PREMIER ACHAT IMMOBILIER</div>
+            <h1>Taux fixe ou <em>variable?</em><br/>Fais le choix éclairé.</h1>
+            <p className="hero-copy">En quelques questions, découvre quel type de taux correspond le mieux à ta situation financière et à ta tolérance au risque.</p>
+            <TrackedLink href="/quiz" event="ViewContent" className="cta">Découvrir mon profil <span aria-hidden>→</span></TrackedLink>
+            <div className="hero-meta"><span>2 minutes</span><span>Gratuit</span><span>Sans engagement</span></div>
+          </div>
+          <div className="chart-panel">
+            <p className="text-xs font-semibold tracking-wide text-[#a8b8ff]">FIXE VS VARIABLE</p>
+            <h2>Deux façons de vivre<br/>ton hypothèque.</h2>
+            <p className="chart-caption">Illustration du comportement des taux, sans projection du marché.</p>
+            <div className="chart" role="img" aria-label="Exemple illustratif : le taux fixe reste stable; le taux variable peut fluctuer.">
+              <span className="fixed-line" />
+              <span className="variable-path" style={{clipPath: `polygon(${[...points.map(([x,y])=>`${x}% ${y-0.7}%`),...points.slice().reverse().map(([x,y])=>`${x}% ${y+0.7}%`)].join(",")})`}} />
+              {points.map(([x,y],i) => <span key={i} className="line-point" style={{left:`${x}%`,top:`${y}%`}}/>)}
+            </div>
+            <div className="chart-labels"><span>Début du terme</span><span>Fin du terme</span></div>
+            <div className="chart-legend"><span className="legend-item"><i style={{background:"#7ee1c0"}} /> Taux fixe</span><span className="legend-item"><i style={{background:"#a8b8ff"}} /> Taux variable</span></div>
+            <div className="comparison-grid">
+              <div><strong>Prévisibilité</strong><p>Un taux stable pour la durée du terme.</p></div>
+              <div><strong>Flexibilité</strong><p>Un taux susceptible de monter ou descendre.</p></div>
+            </div>
+          </div>
+        </section>
+        <section className="broker-section"><p className="mb-3 text-xs font-semibold tracking-wide text-muted">TON COURTIER HYPOTHÉCAIRE</p><BrokerCard /></section>
+      </main>
+    </>
   );
 }

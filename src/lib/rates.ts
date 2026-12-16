@@ -100,7 +100,7 @@ export async function getCurrentRates(): Promise<MarketRates> {
     return cached;
   }
 
-  const apiKey = process.env.ANTHROPIC_API_KEY;
+  const apiKey = process.env.ENABLE_LIVE_INTEGRATIONS === "true" ? process.env.ANTHROPIC_API_KEY : undefined;
   if (!apiKey) {
     return cached ?? emptySnapshot(now);
   }

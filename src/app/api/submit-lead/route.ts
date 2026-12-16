@@ -56,8 +56,8 @@ export async function POST(request: Request) {
         customData: { content_name: "Taux fixe ou variable - premier acheteur" },
       }),
     ]);
-    if (!crm.ok) {
-      console.error(crm.error);
+    if (!crm.ok && process.env.ENABLE_LIVE_INTEGRATIONS === "true") {
+      console.error("CRM non synchronisé");
     }
 
     return NextResponse.json({
@@ -65,6 +65,7 @@ export async function POST(request: Request) {
       leadId,
       resultUrl: `/results/${leadId}`,
       result,
+      crmSent: crm.ok,
     });
   } catch (e) {
     console.error("LEAD_PROCESSING_FAILED", e);

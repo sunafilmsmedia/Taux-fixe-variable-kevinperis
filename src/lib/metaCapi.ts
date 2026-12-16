@@ -33,9 +33,9 @@ export interface CapiLeadInput {
 
 export async function sendCapiLead(input: CapiLeadInput): Promise<void> {
   const pixelId = META_PIXEL_ID;
-  const token = process.env.META_CAPI_TOKEN;
+  const token = process.env.ENABLE_LIVE_INTEGRATIONS === "true" ? process.env.META_CAPI_TOKEN : undefined;
   if (!pixelId || !token) {
-    console.warn("[capi] META_CAPI_TOKEN absent — Lead serveur non envoyé.");
+    // Sans configuration, aucun envoi.
     return;
   }
 

@@ -125,7 +125,7 @@ export default function BuyerQuiz() {
       const wait = Math.max(1000 - elapsed, 0);
       sessionStorage.setItem(
         `result:${data.leadId}`,
-        JSON.stringify({ result: data.result, input: payload })
+        JSON.stringify({ result: data.result, input: { ...payload, email: "", phone: "", lastName: "" }, crmSent: data.crmSent })
       );
       setTimeout(() => router.push(data.resultUrl), wait);
     } catch {
@@ -136,76 +136,37 @@ export default function BuyerQuiz() {
 
   if (submitting) return <LoadingAI />;
 
+  const stepLabels = ["Revenu", "Tolérance au risque", "Horizon d’achat", "Type de propriété", "Mise de fonds", "Dettes", "Échéancier", "Coordonnées"];
+  const livePanel = (mobile = false) => (
+    <div className="profile-panel">
+      <div className="caps-label text-xs font-semibold">TON PROFIL EN DIRECT</div>
+      <div className="mt-3 text-xl font-bold tracking-tight">{preview.hasEnoughInfo ? (mobile ? "Profil en cours d’analyse" : preview.label) : "À découvrir"}</div>
+      <ScoreGauge score={preview.score ?? 0} active={preview.hasEnoughInfo} />
+      <p className="mt-4 text-xs leading-relaxed text-muted">{preview.hasEnoughInfo ? "Estimation provisoire, affinée avec tes prochaines réponses." : "Réponds aux deux premières questions pour voir ton aperçu."}</p>
+    </div>
+  );
   return (
-    <div className="mx-auto grid max-w-[1100px] gap-10 lg:grid-cols-[1fr_320px]">
+    <div className="quiz-grid">
       <div>
-        {showMobilePreview && (
-          <div className="sticky top-3 z-20 mb-5 lg:hidden">
-            <div className="rounded-2xl border border-line bg-white/95 px-4 py-3 text-center shadow-card backdrop-blur">
-              <span className="caps-label text-[10px] font-semibold text-primary">Ton profil en direct</span>
-              <p className="mt-0.5 text-base font-bold text-ink">
-                <span className="select-none blur-[6px]">{preview.label}</span>
-              </p>
-              <p className="mt-0.5 text-[10px] font-medium text-muted">🔒 Débloque les détails à la fin</p>
-            </div>
-          </div>
-        )}
-
-        <div className="rounded-3xl bg-white p-6 shadow-card sm:p-8">
+        {showMobilePreview && <div className="mobile-preview">{livePanel(true)}</div>}
+        <div className="quiz-card">
           <ProgressBar current={clampedIndex + 1} total={STEPS.length} />
-
-          <div key={currentStep} className="mt-8 animate-fadeUp">
+          <div key={currentStep} className="mt-9 animate-fadeUp">
             <StepContent step={currentStep} answers={answers} update={update} advance={goNext} />
           </div>
-
-          {error && (
-            <p className="mt-4 rounded-xl border border-danger/30 bg-danger/5 px-4 py-3 text-sm text-danger">{error}</p>
-          )}
-
-          <div className="mt-8 flex items-center gap-3">
-            {clampedIndex > 0 && (
-              <button
-                onClick={goBack}
-                className="h-14 rounded-2xl border border-line px-6 text-sm font-semibold text-ink transition hover:bg-tint"
-              >
-                Retour
-              </button>
-            )}
-            {currentStep === "contact" ? (
-              <button
-                onClick={handleSubmit}
-                disabled={!canContinue}
-                className="h-14 flex-1 rounded-2xl bg-primary px-8 text-base font-bold text-white shadow-glow transition enabled:hover:bg-primary-light disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                Voir mon profil
-              </button>
-            ) : NEEDS_EXPLICIT_CONTINUE.has(currentStep) ? (
-              <button
-                onClick={goNext}
-                disabled={!canContinue}
-                className="h-14 flex-1 rounded-2xl bg-primary px-8 text-base font-bold text-white shadow-glow transition enabled:hover:bg-primary-light disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                Continuer
-              </button>
-            ) : (
-              <p className="text-sm text-muted">Touche une réponse pour continuer →</p>
-            )}
+          {error && <p role="alert" className="mt-4 rounded-xl border border-danger/30 bg-danger/5 px-4 py-3 text-sm text-danger">{error}</p>}
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            {clampedIndex > 0 && <button onClick={goBack} className="h-12 rounded-xl border border-line px-5 text-sm font-semibold text-ink transition hover:bg-tint">← Retour</button>}
+            {currentStep === "contact" ? <button onClick={handleSubmit} disabled={!canContinue} className="cta flex-1 disabled:cursor-not-allowed disabled:opacity-40">Voir mon profil <span>→</span></button> :
+              NEEDS_EXPLICIT_CONTINUE.has(currentStep) ? <button onClick={goNext} disabled={!canContinue} className="cta flex-1">Continuer <span>→</span></button> :
+              <p className="text-xs text-muted">Sélectionne une réponse pour continuer.</p>}
           </div>
         </div>
       </div>
-
-      <aside className="hidden flex-col gap-4 lg:flex">
-        <div className="rounded-3xl border border-line bg-white p-6 shadow-card">
-          <div className="caps-label flex items-center gap-2 text-[11px] font-semibold text-primary">
-            <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-primary/10">⚡</span>
-            Ton profil en direct
-          </div>
-          <div className="mt-4 text-xl font-bold text-ink">
-            {preview.hasEnoughInfo ? preview.label : "À découvrir"}
-          </div>
-          <div className="mt-4">
-            <ScoreGauge score={preview.score ?? 0} active={preview.hasEnoughInfo} />
-          </div>
+      <aside className="desktop-profile flex flex-col gap-4">
+        {livePanel()}
+        <div className="steps-track"><p className="mb-3 text-sm font-bold text-ink">Ton parcours</p>
+          <ol>{stepLabels.map((label,i)=><li key={label} className={i<clampedIndex?"done":i===clampedIndex?"current":""} aria-current={i===clampedIndex?"step":undefined}><span>{i<clampedIndex?"✓":i+1}</span>{label}</li>)}</ol>
         </div>
       </aside>
     </div>
@@ -237,7 +198,7 @@ function validateStep(step: StepKey, a: Answers): boolean {
         !!a.fullName?.trim() &&
         !!a.email?.trim() &&
         /.+@.+\..+/.test(a.email ?? "") &&
-        !!a.phone?.trim() &&
+        /^[+]?[\d\s().-]{10,20}$/.test(a.phone?.trim() ?? "") &&
         a.consentContact === true
       );
     default:
@@ -406,22 +367,15 @@ function OptionButton({
   return (
     <button
       onClick={onClick}
-      className={`flex items-center gap-3 rounded-2xl border px-5 py-4 text-left text-sm font-semibold transition ${
-        selected ? "border-primary bg-primary/5 text-ink shadow-glow" : "border-line bg-white text-ink hover:border-primary/40 hover:bg-tint"
-      }`}
+      aria-pressed={selected}
+      className={`choice-card ${selected ? "selected" : ""}`}
     >
-      {icon && <span className="text-xl">{icon}</span>}
-      <span className="flex-1">
+      {icon && <span className="option-icon" aria-hidden>{icon}</span>}
+      <span className="flex-1 text-[15px] font-semibold">
         {label}
         {sublabel && <span className="mt-0.5 block text-xs font-normal text-muted">{sublabel}</span>}
       </span>
-      <span
-        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[10px] ${
-          selected ? "border-primary bg-primary text-white" : "border-line"
-        }`}
-      >
-        {selected ? "✓" : ""}
-      </span>
+      <span className="option-indicator" aria-hidden>{selected ? "✓" : "→"}</span>
     </button>
   );
 }
@@ -462,11 +416,12 @@ function ContactStep({ answers, update }: { answers: Answers; update: (patch: Pa
         <span className="caps-label text-[11px] font-semibold text-primary">Dernière étape</span>
         <p className="mt-1 font-serif text-lg font-semibold text-ink">Reçois ton profil complet</p>
         <p className="mt-1 text-xs text-muted">
-          Kevin analyse ton dossier et peut confirmer les meilleures options. Gratuit, sans engagement.
+          Dernière étape avant ton analyse personnalisée. Gratuit, sans engagement.
         </p>
       </div>
 
-      <div className="mt-4 space-y-2.5">
+      {process.env.NEXT_PUBLIC_ENABLE_LIVE_INTEGRATIONS !== "true" && <p className="mt-4 rounded-xl border border-line bg-tint px-4 py-3 text-xs leading-relaxed text-muted">Version de démonstration : utilise des coordonnées fictives. Aucun prospect n’est transmis au courtier.</p>}
+      <div className="mt-5 space-y-3">
         <Field label="Nom complet" value={answers.fullName ?? ""} onChange={(v) => update({ fullName: v })} />
         <Field label="Courriel" type="email" value={answers.email ?? ""} onChange={(v) => update({ email: v })} />
         <Field label="Numéro de téléphone" type="tel" value={answers.phone ?? ""} onChange={(v) => update({ phone: v })} />
@@ -479,7 +434,7 @@ function ContactStep({ answers, update }: { answers: Answers; update: (patch: Pa
           onChange={(e) => update({ consentContact: e.target.checked })}
           className="mt-0.5 h-4 w-4 rounded border-line accent-primary"
         />
-        J&apos;accepte d&apos;être contacté(e) au sujet de mon profil et de mon projet d&apos;achat.
+        {process.env.NEXT_PUBLIC_ENABLE_LIVE_INTEGRATIONS === "true" ? "J’accepte d’être contacté(e) au sujet de mon profil et de mon projet d’achat." : "Je comprends que ce formulaire est en mode démonstration."}
       </label>
     </div>
   );
@@ -501,6 +456,7 @@ function Field({
       <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-muted">{label}</span>
       <input
         type={type}
+        autoComplete={type === "email" ? "email" : type === "tel" ? "tel" : "name"}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         className="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/60 focus:border-primary focus:outline-none"

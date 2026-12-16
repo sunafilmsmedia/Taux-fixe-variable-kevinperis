@@ -94,7 +94,7 @@ export interface CrmSyncResult {
 // serveur au lieu de l'envoyer, pour ne jamais polluer un CRM de production
 // par erreur. À coller dans .env (ou les variables d'environnement Vercel)
 // une fois le webhook de Kevin confirmé — voir .env.example.
-const CRM_WEBHOOK_URL = process.env.CRM_WEBHOOK_URL;
+const CRM_WEBHOOK_URL = process.env.ENABLE_LIVE_INTEGRATIONS === "true" ? process.env.CRM_WEBHOOK_URL : undefined;
 
 /**
  * Envoi du lead au CRM (POST JSON vers le webhook GoHighLevel/LeadConnector).
@@ -103,8 +103,8 @@ const CRM_WEBHOOK_URL = process.env.CRM_WEBHOOK_URL;
  */
 export async function sendToCrm(payload: CrmPayload): Promise<CrmSyncResult> {
   if (!CRM_WEBHOOK_URL) {
-    console.log("[CRM_STUB] CRM_WEBHOOK_URL non défini — lead loggué localement :", payload);
-    return { ok: true };
+    console.info("[CRM] Aucun webhook configuré; aucune donnée transmise.");
+    return { ok: false, error: "CRM non configuré" };
   }
 
   try {
@@ -112,6 +112,7 @@ export async function sendToCrm(payload: CrmPayload): Promise<CrmSyncResult> {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(5000),
     });
     if (!res.ok) {
       return { ok: false, error: `CRM_SYNC_FAILED: HTTP ${res.status}` };

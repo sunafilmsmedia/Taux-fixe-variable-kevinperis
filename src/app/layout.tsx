@@ -4,7 +4,7 @@ import "./globals.css";
 import { META_PIXEL_ID } from "@/lib/pixel";
 
 export const metadata: Metadata = {
-  title: "Taux fixe ou variable pour ton premier achat? · Kevin Péris",
+  title: "Repère | Taux fixe ou variable — Kevin Péris",
   description:
     "Taux fixe ou variable : lequel choisir pour ton premier achat? Découvre ton profil de risque en quelques questions — analyse gratuite et personnalisée par Kevin Péris, courtier hypothécaire chez Multi-Prêts Hypothèques.",
 };
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 // Pixel Meta « Pixel de Kevin » (1388001303411655, compte pub
 // Facebook_Ads_Kevin_Peris) — codé par défaut, NEXT_PUBLIC_META_PIXEL_ID peut
 // le remplacer. Clarity : ne s'injecte que si NEXT_PUBLIC_CLARITY_ID est défini.
-const CLARITY_ID = process.env.NEXT_PUBLIC_CLARITY_ID;
+const CLARITY_ID = process.env.NEXT_PUBLIC_ENABLE_LIVE_INTEGRATIONS === "true" ? process.env.NEXT_PUBLIC_CLARITY_ID : undefined;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -55,7 +55,7 @@ fbq('track', 'PageView');`}
           </>
         )}
         {children}
-        <footer style={{ textAlign: 'center', padding: '12px 16px', fontSize: '11px', opacity: 0.5 }}>
+        <footer className="site-footer">
           <a href="https://sunafilmsmedia.com" target="_blank" rel="noopener noreferrer" style={{ color: 'inherit', textDecoration: 'underline' }}>
             Conçu par Suna Films Media
           </a>

@@ -8,11 +8,13 @@ import { computeScoreInfo } from "@/lib/score";
 import { formatRatePercent } from "@/lib/format";
 import { buyerConfig } from "@/lib/config";
 import BrokerCard from "@/components/ui/BrokerCard";
+import PageHeader from "@/components/ui/PageHeader";
 import ScoreGauge from "@/components/ui/ScoreGauge";
 
 interface StoredResult {
   result: BuyerResult;
   input: BuyerInput;
+  crmSent?: boolean;
 }
 
 // Fond de page maintenant vert foncé — cette carte reste sur un blanc opaque
@@ -31,13 +33,13 @@ export default function ResultView({ leadId }: { leadId: string }) {
 
   useEffect(() => {
     const raw = sessionStorage.getItem(`result:${leadId}`);
-    if (raw) setData(JSON.parse(raw) as StoredResult);
+    if (raw) { try { setData(JSON.parse(raw) as StoredResult); } catch { setData(null); } }
     setLoaded(true);
   }, [leadId]);
 
   if (loaded && !data) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-gradient-to-b from-primary-deep via-primary to-primary-deep px-6 text-center">
+      <main className="flex min-h-screen items-center justify-center bg-[#f4f5f8] px-6 text-center">
         <div className="rounded-3xl bg-white p-8 shadow-card">
           <h1 className="font-serif text-2xl font-bold text-ink">Résultat introuvable</h1>
           <p className="mt-3 text-muted">Ton résultat n&apos;est plus disponible. Tu peux refaire le quiz en 2 minutes.</p>
@@ -53,7 +55,7 @@ export default function ResultView({ leadId }: { leadId: string }) {
   }
 
   if (!data) {
-    return <main className="min-h-screen bg-primary" />;
+    return <main className="min-h-screen bg-[#f4f5f8]" />;
   }
 
   const { result, input } = data;
@@ -64,20 +66,17 @@ export default function ResultView({ leadId }: { leadId: string }) {
   const hasRates = rates.generated && (rates.fixe5 || rates.variable);
 
   return (
-    <main className="min-h-screen bg-gradient-to-b from-primary-deep via-primary to-primary-deep">
-      <header className="mx-auto flex w-full max-w-[1280px] justify-center px-6 pt-8">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logo-kp.jpg" alt={buyerConfig.brokerName} className="h-16 w-16 rounded-full object-cover shadow-card" />
-      </header>
-
-      <div className="mx-auto w-full max-w-2xl px-6 py-10">
+    <>
+      <PageHeader back />
+      <main className="result-main">
         <div className="animate-fadeUp">
-          <span className="caps-label text-xs font-semibold text-[#DCD6C6]">Ton profil</span>
-          <h1 className="mt-3 font-serif text-3xl font-bold leading-tight text-white sm:text-4xl">
-            {input.firstName}, {content.headline.toLowerCase()}.
-          </h1>
+          <div className="result-heading">
+            <span className="caps-label text-xs font-semibold">TON PROFIL HYPOTHÉCAIRE</span>
+            <h1 className="mt-4">{input.firstName}, {content.headline.toLowerCase()}.</h1>
+            <p className="mt-4 text-sm text-[#c6d0e8]">Une estimation de ton profil, basée sur tes réponses.</p>
+          </div>
 
-          <div className="mt-6 rounded-3xl border border-line bg-white p-6 shadow-card">
+          <div className="result-card">
             <div className="flex items-center justify-between">
               <span className="caps-label text-[11px] font-semibold text-primary">Ta tolérance au risque</span>
               <span className="font-serif text-base font-bold text-ink">{scoreInfo.label}</span>
@@ -87,14 +86,14 @@ export default function ResultView({ leadId }: { leadId: string }) {
             </div>
           </div>
 
-          <div className={`mt-4 rounded-3xl border bg-white p-6 ${TONE_BORDER[content.tone]}`}>
+          <div className={`result-card ${TONE_BORDER[content.tone]}`}>
             <p className="text-sm leading-relaxed text-ink sm:text-base">{content.message}</p>
           </div>
 
           {notes.length > 0 && (
             <div className="mt-4 space-y-2.5">
               {notes.map((note, i) => (
-                <div key={i} className="rounded-2xl border border-line bg-tint p-4 text-sm leading-relaxed text-ink">
+                <div key={i} className="result-note text-sm leading-relaxed">
                   {note}
                 </div>
               ))}
@@ -102,11 +101,12 @@ export default function ResultView({ leadId }: { leadId: string }) {
           )}
 
           <div className="mt-4 rounded-2xl border border-line bg-white p-5 text-sm text-muted">
-            Prochain contact prévu de Kevin autour du{" "}
-            <strong className="text-ink">{formatDateFr(decision.relance)}</strong>, selon ton échéancier d&apos;achat.
+            {data.crmSent ? "Suivi suggéré de Kevin autour du " : "Date de suivi suggérée (aucun rendez-vous réservé) : "}
+            <strong className="text-ink">{formatDateFr(decision.relance)}</strong>, selon ton échéancier d'achat.
+            {!data.crmSent && <p className="mt-2 text-xs">Aucune demande de suivi n’a été transmise. Tu peux contacter Kevin directement ci-dessous.</p>}
           </div>
 
-          <div className="mt-6 rounded-3xl border border-line bg-white p-6 shadow-card">
+          <div className="result-card">
             <div className="caps-label mb-3 text-xs font-semibold text-primary">
               Taux actuellement observés sur le marché
             </div>
@@ -130,11 +130,11 @@ export default function ResultView({ leadId }: { leadId: string }) {
             )}
           </div>
 
-          <div className="mt-6 rounded-3xl border border-line bg-white p-6 shadow-card">
+          <div className="result-card">
             <h2 className="mb-3 font-serif text-lg font-bold text-ink">Ton analyse personnalisée</h2>
             <div className="space-y-3 text-sm leading-relaxed text-ink/90">
               {aiResponse.split("\n").map((line, i) =>
-                line.trim() === "" ? <div key={i} className="h-1" /> : <p key={i}>{line}</p>
+                line.trim() === "" ? <div key={i} className="h-1" /> : <p key={i} className={["Résumé simple","Ce que notre analyse indique","Pourquoi ce profil","Prochaine étape avec Kevin"].includes(line.trim()) ? "font-bold text-ink" : ""}>{line}</p>
               )}
             </div>
           </div>
@@ -152,13 +152,13 @@ export default function ResultView({ leadId }: { leadId: string }) {
 
           <Link
             href="/quiz"
-            className="mt-6 block w-full rounded-2xl border border-white/25 px-6 py-3 text-center text-sm font-semibold text-white/80 transition hover:bg-white/10"
+            className="mt-6 block w-full rounded-xl border border-line px-6 py-3 text-center text-sm font-semibold text-primary transition hover:bg-tint"
           >
             Recommencer le profil
           </Link>
         </div>
-      </div>
-    </main>
+      </main>
+    </>
   );
 }
 

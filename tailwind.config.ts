@@ -1,28 +1,28 @@
 import type { Config } from "tailwindcss";
 
 // Palette reprise de KP_Palette-couleurs.pdf (fournie par Kevin) :
-// taupe #B3AC9C, bleu #75909B, blanc #E5E3DC, vert #00332C, noir #110E0C.
+// taupe #B4BED7, bleu #8398EC, blanc #E5E3DC, vert #2949D6, noir #17243F.
 const config: Config = {
   content: ["./src/**/*.{js,ts,jsx,tsx,mdx}"],
   theme: {
     extend: {
       colors: {
-        primary: "#00332C", // vert profond de la palette KP
-        "primary-deep": "#001F1A",
-        "primary-light": "#0F4A3F",
-        accent: "#75909B", // bleu de la palette KP
-        taupe: "#B3AC9C",
-        ink: "#110E0C",
-        muted: "#6E6A60",
-        line: "#DEDAD0",
-        tint: "#EDEBE4", // dérivé plus clair du blanc E5E3DC pour le fond de page
+        primary: "#2949D6", // vert profond de la palette KP
+        "primary-deep": "#162444",
+        "primary-light": "#1836B7",
+        accent: "#8398EC", // bleu de la palette KP
+        taupe: "#B4BED7",
+        ink: "#17243F",
+        muted: "#65718A",
+        line: "#DBE1ED",
+        tint: "#EFF2F8", // dérivé plus clair du blanc E5E3DC pour le fond de page
         card: "#FFFFFF",
         danger: "#B3473A",
-        positive: "#2F7D5C",
+        positive: "#237C68",
       },
       fontFamily: {
         sans: ["Inter", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "sans-serif"],
-        serif: ["Fraunces", "Georgia", "Times New Roman", "serif"],
+        serif: ["Inter", "Arial", "sans-serif"],
         caps: ["Inter", "Georgia", "serif"],
       },
       boxShadow: {

@@ -1,7 +1,7 @@
 // Meta (Facebook) Pixel côté client.
 // « Pixel de Kevin » (compte pub Facebook_Ads_Kevin_Peris), remplaçable par
 // NEXT_PUBLIC_META_PIXEL_ID.
-export const META_PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID || "1388001303411655";
+export const META_PIXEL_ID = process.env.NEXT_PUBLIC_ENABLE_LIVE_INTEGRATIONS === "true" ? process.env.NEXT_PUBLIC_META_PIXEL_ID ?? "" : "";
 
 type Fbq = (
   action: "track" | "trackCustom",
